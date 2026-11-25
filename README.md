@@ -1,0 +1,62 @@
+# Integration Reliability Diagnostic
+
+Free, read-only health-check for third-party service dependencies: timeouts,
+circuit breakers, fallbacks, idempotent writes and bounded retries.
+
+Part of the [Huodou diagnostic package family](https://www.huodouai.com/sop-demo/)
+(11 packages covering memory, environment, SOP, cost, retrieval, trust,
+drift, injection, latency, evaluation and integration reliability).
+
+## Why
+
+Every third-party integration is a dependency you do not control. When a
+provider slows down: requests queue behind it, retries hammer it, and your
+whole service falls over. When a retry double-fires after a timeout: a
+double charge, a double shipment. This tool surveys that surface in one
+read-only pass.
+
+## What it checks
+
+| Finding ID | Severity | What it means |
+|---|---|---|
+| `IN-NO-TIMEOUT:<file>` | high | HTTP calls with no timeout — hung providers hold your workers |
+| `IN-NO-RETRY-LIMIT:<file>` | high | Unbounded retry loops hammer a failing provider |
+| `IN-NO-CIRCUIT-BREAKER` | medium | No breaker — one slow provider degrades everything |
+| `IN-NO-FALLBACK` | medium | No degradation path when a dependency fails |
+| `IN-NO-IDEMPOTENCY:<file>` | medium | Outbound writes without idempotency keys — retries double-fire |
+| `IN-NO-STATUS-MONITOR` | low | Provider incidents discovered by users, not by you |
+| `IN-STACK-OK` / `IN-NO-STACK` | info | HTTP integrations detected / not detected |
+
+## Quick start
+
+```bash
+python integration_diagnose.py /path/to/your/agent/project
+```
+
+Report written to `integration_diag_reports/integration_reliability_report.md`
+(and `.json`).
+
+## Prove the fix worked
+
+```bash
+python integration_diagnose.py /path/to/project --compare integration_diag_reports/integration_reliability_report.json
+```
+
+Diffs by stable finding ID: resolved / new / persisting / severity changes.
+Acceptance criterion: **high-severity findings N → 0**. Pair with
+[Drift Watch](https://www.huodouai.com/whitepaper/drift-watch-package-20261125.html)
+to keep it there.
+
+## Privacy
+
+Read-only, offline, standard library only. The report contains no secret
+values and no file contents. Python 3.8+.
+
+## Send the report back
+
+Email it to **195162494@qq.com** (individuals and companies welcome) for a
+written reliability-remediation proposal: breakers, fallbacks, idempotency.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
