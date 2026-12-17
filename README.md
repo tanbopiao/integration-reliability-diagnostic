@@ -17,7 +17,7 @@ drift, injection, latency, evaluation and integration reliability).
 # 1. 安装
 git clone https://github.com/tanbopiao/integration-reliability-diagnostic.git && cd integration-reliability-diagnostic
 
-# 3. 验证（从源码克隆本仓后）
+# 2. 验证（从源码克隆本仓后）
 # 见 README 快速开始
 ```
 
